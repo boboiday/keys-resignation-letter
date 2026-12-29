@@ -1,17 +1,21 @@
+// SPDX-License-Identifier: MIT
+// keys-resignation-letter — one-sentence excuse entry for make.fun.
+// Node 22 TypeScript, standard library only.
+
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const entry =
+const excuse =
   "We locked ourselves in to dodge another ride in your sweaty gym bag, so treat the grocery bags melting on the porch as our resignation letter.";
 
-// Measure bytes, not characters, so the gate matches the bounty's byte limit.
-const byteLength = Buffer.byteLength(entry, "utf8");
-const sentenceStops = entry.match(/[.!?]/g)?.length ?? 0;
-
-if (!entry.endsWith(".") || sentenceStops !== 1 || byteLength < 90 || byteLength > 150) {
+// Porch-guard: exactly one sentence, inside the byte window, or the run stops cold.
+const sentenceEndings = excuse.match(/[.!?]+/g) ?? [];
+const byteCount = Buffer.byteLength(excuse, "utf8");
+if (sentenceEndings.length !== 1 || byteCount < 90 || byteCount > 150) {
   throw new Error(
-    "Porch-melting protest rejected: the keys insist on exactly one sentence inside the 90-to-150-byte gate.",
+    `porch-guard tripped: expected one sentence of 90-150 bytes, counted ${sentenceEndings.length} ending(s) and ${byteCount} bytes`,
   );
 }
 
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", `${entry}\n`, "utf8");
+writeFileSync("/output/entry.txt", excuse + "\n", "utf8");
+console.log(`Wrote /output/entry.txt (${byteCount + 1} bytes including newline).`);
